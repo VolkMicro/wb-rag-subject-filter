@@ -7,7 +7,13 @@ Scopes Discourse-AI RAG retrieval to the device/software named in the search que
 
 - `RagDocumentFragment.search` is prepended to stash the query in a thread-local.
 - `DiscourseAi::Embeddings::Schema#asymmetric_similarity_search` is prepended to wrap the builder
-  block and add `WHERE subject = <device> OR subject IS NULL` after the original join.
+  block and add `WHERE subject = <device> OR aliases @> <device> OR subject IS NULL` after the
+  original join.
+- `aliases` (since 1.1.0) holds the device codes of the wiki redirects that point at the page, in
+  lower case: the wiki keeps a page under one canonical name (`WB-MSW v.4 Sensor`) while customers
+  ask by the old glued code (`WB-MSW4`). Without them an exact-match subject filter drops the whole
+  device documentation for such a question. Corpora built before 1.1.0 have no `aliases` key — the
+  clause is then simply never true, so the plugin keeps working as in 1.0.0.
 - Only fires when the thread-local is set (i.e. inside a RAG search) — post/topic embedding
   searches are untouched.
 

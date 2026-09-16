@@ -26,6 +26,7 @@ module RagSubjectFilter
 
     builder.where(
       "lower(rag_document_fragments.metadata::jsonb->>'subject') = lower(:rsf_subject) " \
+      "OR rag_document_fragments.metadata::jsonb->'aliases' @> to_jsonb(lower(:rsf_subject)::text) " \
       "OR rag_document_fragments.metadata::jsonb->>'subject' IS NULL",
       rsf_subject: subject,
     )
