@@ -1,6 +1,6 @@
 # name: wb-rag-subject-filter
 # about: Scope Discourse-AI RAG retrieval to the device or software named in the query (hard-form B2 subject filter). See README.
-# version: 1.0.0
+# version: 1.1.0
 # authors: Wiren Board
 # required_version: 2.7.0
 # url: https://wiki.wirenboard.com
