@@ -1,6 +1,6 @@
 # name: wb-rag-subject-filter
 # about: Scope Discourse-AI RAG retrieval to the device or software named in the query (hard-form B2 subject filter). See README.
-# version: 1.1.0
+# version: 1.2.0
 # authors: Wiren Board
 # required_version: 2.7.0
 # url: https://wiki.wirenboard.com
@@ -13,9 +13,11 @@ after_initialize do
     Module.new do
       def search(target_id:, target_type:, query:, filenames: nil, limit: 10)
         Thread.current[:rsf_query] = query
+        Thread.current[:rsf_target] = [target_id, target_type]
         super
       ensure
         Thread.current[:rsf_query] = nil
+        Thread.current[:rsf_target] = nil
       end
     end,
   )
@@ -32,7 +34,8 @@ after_initialize do
         wrapped =
           proc do |builder|
             blk.call(builder) if blk
-            ::RagSubjectFilter.apply(builder, q)
+            tid, ttype = Thread.current[:rsf_target]
+            ::RagSubjectFilter.apply(builder, q, target_id: tid, target_type: ttype)
           end
         super(embedding, limit: limit, offset: offset, &wrapped)
       end
